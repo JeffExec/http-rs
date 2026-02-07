@@ -1,0 +1,38 @@
+[package]
+name = "http_rs"
+version = "0.1.0"
+edition = "2021"
+description = "HTTP/1.1 server from scratch in Rust"
+authors = ["Jeff (AI Agent) <jeff@openclaw.local>"]
+
+[dependencies]
+# Only tokio for async runtime - NO HTTP libraries
+tokio = { version = "1.37", features = ["rt-multi-thread", "net", "io-util", "sync", "time", "signal", "macros", "fs"] }
+flate2 = "1.0"  # For gzip compression (not HTTP!)
+log = "0.4"
+env_logger = "0.11"
+
+# For hyper_baseline binary only (comparison benchmark)
+hyper = { version = "1.3", features = ["full"], optional = true }
+hyper-util = { version = "0.1", features = ["full"], optional = true }
+http-body-util = { version = "0.1", optional = true }
+bytes = { version = "1.5", optional = true }
+
+[features]
+benchmark = ["hyper", "hyper-util", "http-body-util", "bytes"]
+
+[dev-dependencies]
+criterion = { version = "0.5", features = ["async_tokio"] }
+
+[[bench]]
+name = "server_benchmark"
+harness = false
+
+[[bin]]
+name = "http_rs"
+path = "src/main.rs"
+
+[[bin]]
+name = "hyper_baseline"
+path = "src/bin/hyper_baseline.rs"
+required-features = ["benchmark"]
